@@ -1,0 +1,160 @@
+/* ==========================================================================
+   Shared gallery slideshow + lightbox styles
+   Used by the Personal and Commercial project pages.
+   Page-level styles (nav, footer, fonts, colour variables) stay inline in
+   each page; this file relies on --paper, --ink, --muted, --serif, --sans.
+   ========================================================================== */
+
+/* Space reserved above/below the stage (fixed nav + info bar + padding),
+   used to cap the stage height so the whole slideshow fits on screen. */
+.slideshow-container {
+  --stage-offset: 18rem;
+  --stage-width: min(100%, max(320px, calc((100vh - var(--stage-offset)) * 3 / 2)));
+  padding: 13rem 2rem 4rem;
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+@supports (height: 100svh) {
+  .slideshow-container {
+    --stage-width: min(100%, max(320px, calc((100svh - var(--stage-offset)) * 3 / 2)));
+  }
+}
+
+/* One fixed-size stage for every image: portrait and landscape slides are
+   letterboxed inside it, so the Previous/Next buttons never move. */
+.slide-wrapper {
+  position: relative;
+  width: var(--stage-width);
+  aspect-ratio: 3 / 2;
+  background: var(--paper);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.slide { display: none; position: absolute; inset: 0; }
+.slide.active { display: block; }
+.slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  cursor: zoom-in;
+}
+.slide img:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+
+/* Previous / Next controls (fixed relative to the stage) */
+.slide-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(26, 26, 24, 0.4);
+  color: #f7f5f0;
+  border: none;
+  padding: 1rem 1.2rem;
+  cursor: pointer;
+  z-index: 10;
+  font-size: 1.2rem;
+  line-height: 1;
+  transition: background 0.2s;
+  border-radius: 2px;
+  -webkit-tap-highlight-color: transparent;
+}
+.slide-btn:hover, .slide-btn:focus-visible { background: rgba(26, 26, 24, 0.75); }
+.prev-btn { left: 1rem; }
+.next-btn { right: 1rem; }
+
+/* Caption + counter bar, aligned to the stage width */
+.slide-info-bar {
+  width: var(--stage-width);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-top: 1.2rem;
+  padding: 0 0.5rem;
+}
+.slide-caption { font-family: var(--serif); font-size: 1.1rem; color: var(--ink); max-width: 80%; line-height: 1.4; }
+.slide-counter { margin-left: auto; white-space: nowrap; font-size: 0.75rem; letter-spacing: 0.15em; color: var(--muted); text-transform: uppercase; }
+
+@media (max-width: 900px) {
+  .slideshow-container { --stage-offset: 15rem; padding: 11rem 1rem 2rem; }
+  .slide-btn { padding: 0.8rem 0.9rem; font-size: 1rem; }
+  .prev-btn { left: 0.5rem; }
+  .next-btn { right: 0.5rem; }
+}
+
+/* ==========================================================================
+   Lightbox
+   ========================================================================== */
+html.lightbox-open, html.lightbox-open body { overflow: hidden; }
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(14, 14, 13, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: pan-y pinch-zoom;
+  -webkit-tap-highlight-color: transparent;
+}
+.lightbox[hidden] { display: none; }
+
+.lightbox-img {
+  display: block;
+  max-width: calc(100vw - 10rem);
+  max-height: calc(100vh - 7rem);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+@supports (height: 100dvh) {
+  .lightbox-img { max-height: calc(100dvh - 7rem); }
+}
+
+.lightbox-btn {
+  position: absolute;
+  background: rgba(247, 245, 240, 0.08);
+  color: #f7f5f0;
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+  font-size: 1.4rem;
+  line-height: 1;
+  padding: 1rem 1.2rem;
+  transition: background 0.2s;
+}
+.lightbox-btn:hover, .lightbox-btn:focus-visible { background: rgba(247, 245, 240, 0.22); }
+.lightbox-btn:focus-visible { outline: 2px solid #f7f5f0; outline-offset: 2px; }
+.lightbox-prev { left: 1.5rem; top: 50%; transform: translateY(-50%); }
+.lightbox-next { right: 1.5rem; top: 50%; transform: translateY(-50%); }
+.lightbox-close { top: 1rem; right: 1.5rem; font-size: 1.2rem; }
+
+.lightbox-counter {
+  position: absolute;
+  bottom: 1.2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(247, 245, 240, 0.7);
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 900px) {
+  .lightbox-img { max-width: 100vw; max-height: calc(100vh - 8rem); }
+  @supports (height: 100dvh) {
+    .lightbox-img { max-height: calc(100dvh - 8rem); }
+  }
+  .lightbox-btn { background: rgba(14, 14, 13, 0.45); padding: 0.8rem 0.9rem; font-size: 1.1rem; }
+  .lightbox-prev { left: 0.5rem; }
+  .lightbox-next { right: 0.5rem; }
+  .lightbox-close { top: 0.75rem; right: 0.75rem; }
+}
